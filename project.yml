@@ -1,0 +1,69 @@
+name: RucQ
+options:
+  bundleIdPrefix: jp.trap.rucq
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    Debug:
+      RUCQ_BASE_URL: http://localhost:3002
+    Release:
+      RUCQ_BASE_URL: https://rucq.trap.jp
+targets:
+  RucQ:
+    type: application
+    platform: iOS
+    sources:
+      - path: RucQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios
+        PRODUCT_NAME: RucQ
+        INFOPLIST_FILE: RucQ/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_STRICT_CONCURRENCY: minimal
+  RucQTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: RucQTests
+    dependencies:
+      - target: RucQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+  RucQUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: RucQUITests
+    dependencies:
+      - target: RucQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: RucQ
+schemes:
+  RucQ:
+    build:
+      targets:
+        RucQ: all
+        RucQTests: [test]
+        RucQUITests: [test]
+    test:
+      environmentVariables:
+        RUCQ_BASE_URL: $(RUCQ_BASE_URL)
+      targets:
+        - RucQTests
+        - RucQUITests
