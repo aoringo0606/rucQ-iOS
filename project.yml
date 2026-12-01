@@ -24,7 +24,7 @@ targets:
       - path: RucQ
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq
         PRODUCT_NAME: RucQ
         INFOPLIST_FILE: RucQ/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -40,7 +40,7 @@ targets:
       - target: RucQ
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios.tests
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.tests
         GENERATE_INFOPLIST_FILE: YES
   RucQUITests:
     type: bundle.ui-testing
@@ -51,7 +51,7 @@ targets:
       - target: RucQ
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.ios.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: jp.trap.rucq.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: RucQ
 schemes:

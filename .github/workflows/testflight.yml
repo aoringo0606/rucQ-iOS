@@ -38,7 +38,7 @@ jobs:
 
       - name: Install signing assets
         env:
-          BUNDLE_ID: ${{ vars.APPLE_BUNDLE_ID || 'jp.trap.rucq.ios' }}
+          BUNDLE_ID: ${{ vars.APPLE_BUNDLE_ID || 'jp.trap.rucq' }}
           CERT_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
           CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
