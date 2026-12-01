@@ -56,7 +56,7 @@ struct GlassIconButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .circle)
+        .glassCircle()
     }
 }
 
@@ -131,7 +131,7 @@ struct NavHeader: View {
                     .frame(width: 48, height: 48)
                     .contentShape(Circle())
             }
-            .glassEffect(.regular.interactive(), in: .circle)
+            .glassCircle()
             .accessibilityIdentifier("headerMenu")
         }
         .padding(.leading, 8)
@@ -251,6 +251,28 @@ struct FlowAvatars: View {
     var body: some View {
         FlowLayout(spacing: spacing) {
             ForEach(ids, id: \.self) { Avatar(userId: $0, size: size) }
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func glassCircle() -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(.regular.interactive(), in: .circle)
+        } else {
+            background(.ultraThinMaterial, in: Circle())
+        }
+    }
+
+    @ViewBuilder
+    func topBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26, *) {
+            safeAreaBar(edge: .top, content: bar)
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) {
+                bar().background(.bar)
+            }
         }
     }
 }

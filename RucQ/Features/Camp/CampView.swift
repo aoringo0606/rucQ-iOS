@@ -14,31 +14,21 @@ struct CampView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab(value: CampTab.guide) {
-                page("合宿のしおり") { GuidebookView(camp: camp) }
-            } label: {
-                Label("Guide", systemImage: "book").environment(\.symbolVariants, .none)
-            }
-            Tab(value: CampTab.schedule) {
-                page("スケジュール") { ScheduleView(camp: camp) }
-            } label: {
-                Label("Schedule", systemImage: "clock").environment(\.symbolVariants, .none)
-            }
-            Tab(value: CampTab.room) {
-                page("部屋情報") { RoomsView(camp: camp) }
-            } label: {
-                Label("Room", systemImage: "square.grid.2x2").environment(\.symbolVariants, .none)
-            }
-            Tab(value: CampTab.activity) {
-                page("アクティビティ") { ActivitiesView(camp: camp, onOpenRollCall: { rollCallId = $0 }) }
-            } label: {
-                Label("Activity", systemImage: "envelope").environment(\.symbolVariants, .none)
-            }
-            Tab(value: CampTab.user) {
-                page("ユーザー情報") { UserInfoView(camp: camp) }
-            } label: {
-                Label("User", systemImage: "person.crop.circle").environment(\.symbolVariants, .none)
-            }
+            page("合宿のしおり") { GuidebookView(camp: camp) }
+                .tabItem { Label("Guide", systemImage: "book").environment(\.symbolVariants, .none) }
+                .tag(CampTab.guide)
+            page("スケジュール") { ScheduleView(camp: camp) }
+                .tabItem { Label("Schedule", systemImage: "clock").environment(\.symbolVariants, .none) }
+                .tag(CampTab.schedule)
+            page("部屋情報") { RoomsView(camp: camp) }
+                .tabItem { Label("Room", systemImage: "square.grid.2x2").environment(\.symbolVariants, .none) }
+                .tag(CampTab.room)
+            page("アクティビティ") { ActivitiesView(camp: camp, onOpenRollCall: { rollCallId = $0 }) }
+                .tabItem { Label("Activity", systemImage: "envelope").environment(\.symbolVariants, .none) }
+                .tag(CampTab.activity)
+            page("ユーザー情報") { UserInfoView(camp: camp) }
+                .tabItem { Label("User", systemImage: "person.crop.circle").environment(\.symbolVariants, .none) }
+                .tag(CampTab.user)
         }
         .tint(RucQColor.tabTint)
         .fullScreenCover(item: Binding(get: { rollCallId.map(IdentifiedInt.init) }, set: { rollCallId = $0?.id })) { item in
@@ -57,7 +47,7 @@ struct CampView: View {
             BackgroundPattern(variant: .light)
             content()
         }
-        .safeAreaBar(edge: .top) {
+        .topBar {
             NavHeader(title: title, isArchived: camp.isEnded(), onBackToTop: onBackToTop)
         }
     }
