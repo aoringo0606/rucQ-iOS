@@ -23,11 +23,15 @@ struct RoomsView: View {
                                 Rectangle().fill(.black).frame(width: 240, height: 1)
                             }
                             let cols = max(1, min(group.rooms.count, 2))
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: cols), spacing: 16) {
-                                ForEach(group.rooms) { room in
-                                    Button { selected = room } label: { RoomCard(room: displayed(room)) }
-                                        .buttonStyle(.plain)
-                                        .accessibilityIdentifier("room-\(room.name)")
+                            Grid(horizontalSpacing: 16, verticalSpacing: 16) {
+                                ForEach(Array(stride(from: 0, to: group.rooms.count, by: cols)), id: \.self) { start in
+                                    SwiftUI.GridRow {
+                                        ForEach(group.rooms[start..<min(start + cols, group.rooms.count)]) { room in
+                                            Button { selected = room } label: { RoomCard(room: displayed(room)) }
+                                                .buttonStyle(.plain)
+                                                .accessibilityIdentifier("room-\(room.name)")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -74,11 +78,13 @@ struct RoomCard: View {
                 .font(.reddit(20, .bold))
                 .tracking(2)
                 .foregroundStyle(isMine ? .white : RucQColor.primary)
-            HStack(spacing: 7) {
+            Spacer(minLength: 0)
+            FlowLayout(spacing: 7, centered: true) {
                 ForEach(ids, id: \.self) { id in
                     Avatar(userId: id, size: 26, border: isMine && id == me ? .white : nil)
                 }
             }
+            Spacer(minLength: 0)
             Rectangle().fill(isMine ? Color.white : RucQColor.primary).frame(height: 1)
             HStack(spacing: 6) {
                 Circle()
@@ -95,7 +101,7 @@ struct RoomCard: View {
         .padding(.top, 12)
         .padding(.horizontal, 8)
         .padding(.bottom, 8)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(isMine ? RucQColor.primary : RucQColor.primaryLight, in: RoundedRectangle(cornerRadius: 6))
         .shadow(color: .black.opacity(0.12), radius: 1, x: 0, y: 2)
         .contentShape(Rectangle())

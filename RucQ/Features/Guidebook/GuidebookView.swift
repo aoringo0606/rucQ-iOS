@@ -17,7 +17,7 @@ struct GuidebookView: View {
                                 Button {
                                     withAnimation { proxy.scrollTo("heading-\(h.id)", anchor: .center) }
                                 } label: {
-                                    Text(h.text)
+                                    Text(String(MarkdownParser.inline(h.text).characters))
                                         .font(.mplus(h.level == 1 ? 14 : 13, h.level == 1 ? .medium : .regular))
                                         .foregroundStyle(h.level == 1 ? Color.black : RucQColor.gray666)
                                         .padding(.leading, CGFloat(h.level - 1) * 12)

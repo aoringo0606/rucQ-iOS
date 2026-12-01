@@ -6,6 +6,7 @@ enum MarkdownBlock: Hashable {
     case list(ordered: Bool, items: [String])
     case code(String)
     case quote(String)
+    case table(header: [String], rows: [[String]])
     case rule
 }
 
@@ -16,6 +17,7 @@ enum MarkdownParser {
         var listItems: [String] = []
         var listOrdered = false
         var quote: [String] = []
+        var table: [[String]] = []
         var inCode = false
         var code: [String] = []
         var headingCount = 0
@@ -29,7 +31,17 @@ enum MarkdownParser {
         func flushQuote() {
             if !quote.isEmpty { blocks.append(.quote(quote.joined(separator: "\n"))); quote = [] }
         }
-        func flushAll() { flushParagraph(); flushList(); flushQuote() }
+        func flushTable() {
+            guard !table.isEmpty else { return }
+            if table.count >= 2, isTableSeparator(table[1]) {
+                blocks.append(.table(header: table[0], rows: Array(table.dropFirst(2))))
+            } else {
+                paragraph += table.map { "|" + $0.joined(separator: "|") + "|" }
+                flushParagraph()
+            }
+            table = []
+        }
+        func flushAll() { flushParagraph(); flushList(); flushQuote(); flushTable() }
 
         for rawLine in source.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
             let line = rawLine
@@ -44,6 +56,12 @@ enum MarkdownParser {
             }
             if inCode { code.append(line); continue }
             if trimmed.isEmpty { flushAll(); continue }
+            if trimmed.hasPrefix("|") {
+                if table.isEmpty { flushAll() }
+                table.append(tableCells(trimmed))
+                continue
+            }
+            flushTable()
             if let h = heading(trimmed) {
                 flushAll()
                 headingCount += 1
@@ -82,6 +100,16 @@ enum MarkdownParser {
         let rest = s.dropFirst(level)
         guard rest.first == " " else { return nil }
         return (level, rest.trimmingCharacters(in: .whitespaces))
+    }
+
+    private static func tableCells(_ s: String) -> [String] {
+        var body = s.dropFirst()
+        if body.hasSuffix("|") { body = body.dropLast() }
+        return body.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    private static func isTableSeparator(_ cells: [String]) -> Bool {
+        cells.allSatisfy { c in !c.isEmpty && c.allSatisfy { $0 == "-" || $0 == ":" } && c.contains("-") }
     }
 
     private static func listItem(_ s: String) -> (Bool, String)? {
@@ -172,8 +200,32 @@ struct MarkdownView: View {
                 .foregroundStyle(Color(hex: 0x888888))
                 .padding(.leading, 10)
                 .overlay(alignment: .leading) { Rectangle().fill(RucQColor.grayBorder).frame(width: 4) }
+        case let .table(header, rows):
+            let cols = max(header.count, rows.map(\.count).max() ?? 0)
+            Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+                tableRow(header, cols: cols, bold: true, background: RucQColor.primaryLight)
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+                    tableRow(row, cols: cols, bold: false, background: Color(hex: i.isMultiple(of: 2) ? 0xFAFAFA : 0xF0F0F0))
+                }
+            }
+            .font(.mplus(bodySize))
+            .clipShape(RoundedRectangle(cornerRadius: 4))
         case .rule:
             Rectangle().fill(Color(hex: 0xCCCCCC)).frame(height: 1).padding(.vertical, 4)
+        }
+    }
+
+    private func tableRow(_ cells: [String], cols: Int, bold: Bool, background: Color) -> some View {
+        SwiftUI.GridRow {
+            ForEach(0..<cols, id: \.self) { i in
+                Text(MarkdownParser.inline(i < cells.count ? cells[i] : ""))
+                    .fontWeight(bold ? .bold : nil)
+                    .lineSpacing(spacing)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: bold ? .center : .leading)
+                    .background(background)
+            }
         }
     }
 }
