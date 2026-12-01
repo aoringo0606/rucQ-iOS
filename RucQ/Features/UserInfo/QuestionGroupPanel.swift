@@ -145,11 +145,10 @@ struct QuestionGroupPanel: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
-                    .background(RucQColor.primary, in: RoundedRectangle(cornerRadius: 5))
+                    .background(allChecked ? RucQColor.primary : Color(hex: 0xFFB06B), in: RoundedRectangle(cornerRadius: 5))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(FlatButtonStyle())
                 .disabled(!allChecked)
-                .opacity(allChecked ? 1 : 0.4)
                 .accessibilityIdentifier("saveAnswers-\(group.id)")
             }
             .padding(.horizontal, 16)
