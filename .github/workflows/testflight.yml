@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build-and-upload:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: testflight
     defaults:
@@ -29,6 +29,12 @@ jobs:
       - name: Generate Xcode project
         run: |
           xcodebuild -version
+          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $sdk_version"
+          if [[ "${sdk_version%%.*}" -lt 27 ]]; then
+            echo "::error::TestFlight builds require the iOS 27 SDK or later."
+            exit 1
+          fi
           brew install xcodegen imagemagick
           icon="RucQ/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
           # App Store icon validation requires an opaque image without an alpha channel.

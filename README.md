@@ -48,6 +48,7 @@ xcodebuild -project RucQ.xcodeproj -scheme RucQ -destination 'generic/platform=i
 ## TestFlight 配布
 
 GitHub Actions の **Upload rucQ to TestFlight** を手動実行すると、Release ビルドを署名して App Store Connect にアップロードします。
+配布には `xcode-27` ランナーを使い、iOS 27 以上の SDK でビルドします。アプリの最低対応 OS は iOS 26.0 です。
 
 1. Apple Developer で対象の Bundle ID を登録し、Apple Distribution 証明書と、その証明書を含む App Store Connect 用プロビジョニングプロファイルを用意します。同じ Bundle ID で App Store Connect に iOS アプリを作成します。
 2. フォークの **Settings → Environments** で `testflight` を作成し、以下の Environment secrets を登録します。既定の Bundle ID は `jp.trap.rucq` です。自分の Apple Developer チームで別の ID を使う場合は、同じ環境の Variables に `APPLE_BUNDLE_ID` を設定し、アプリとプロファイルにもその ID を使います。
