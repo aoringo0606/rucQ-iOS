@@ -8,6 +8,7 @@ struct QuestionGroupPanel: View {
     @State private var editing: Bool?
     @State private var draft: [Int: AnswerValue] = [:]
     @State private var showAnswers = false
+    @FocusState private var focused: Int?
     private var store: Store { .shared }
 
     private var savedValues: [Int: AnswerValue] {
@@ -43,6 +44,14 @@ struct QuestionGroupPanel: View {
         }
         .onChange(of: inEditMode, initial: true) { _, editing in
             if editing { resetDraft() }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if focused != nil {
+                    Spacer()
+                    Button("完了") { focused = nil }
+                }
+            }
         }
     }
 
@@ -178,6 +187,7 @@ struct QuestionGroupPanel: View {
                     )
                     floating(q, hasValue: value != nil) {
                         TextField(q.title, text: text).font(.mplus(16)).keyboardType(.decimalPad)
+                            .focused($focused, equals: q.id)
                             .accessibilityIdentifier("answer-\(q.id)")
                     }
                 case .single:
